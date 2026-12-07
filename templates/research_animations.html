@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Calibration Animations | AIP-03{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Interactive analysis</p>
+    <h1>Calibration animations</h1>
+    <p>Use the play/pause buttons or slider controls. Hover over points to see the predicted probability, observed rate, and bin count.</p>
+    <h2 class="subheading">Reliability revealed across bins</h2>
+    <iframe class="animation-frame" title="Animated reliability diagram across probability bins"
+            src="{{ url_for('research_output', filename='reliability_animation.html') }}"></iframe>
+    <h2 class="subheading">Reliability across held-out folds</h2>
+    <iframe class="animation-frame" title="Animated calibration curves for the five cross-validation folds"
+            src="{{ url_for('research_output', filename='fold_animation.html') }}"></iframe>
+</section>
+{% endblock %}

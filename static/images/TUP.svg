@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="TUP">
+  <circle cx="48" cy="48" r="46" fill="#90462c"/>
+  <circle cx="48" cy="48" r="38" fill="#f7f7f4"/>
+  <path d="M25 31h46v10H53v32H43V41H25z" fill="#263238"/>
+  <text x="48" y="86" text-anchor="middle" font-family="Arial,sans-serif" font-size="9" font-weight="700" fill="#263238">TUP</text>
+</svg>

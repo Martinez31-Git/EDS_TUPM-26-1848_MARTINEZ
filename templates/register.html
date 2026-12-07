@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Register | AIP-03{% endblock %}
+
+{% block content %}
+<section class="form-panel">
+    <p class="eyebrow">Account</p>
+    <h1>Register</h1>
+    <form method="POST">
+        {{ form.hidden_tag() }}
+        <div class="field">
+            {{ form.email.label }}
+            {{ form.email(size=32, placeholder="you@example.com") }}
+            {% for error in form.email.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        <div class="field">
+            {{ form.password.label }}
+            {{ form.password(size=32, placeholder="At least 4 characters") }}
+            {% for error in form.password.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+        </div>
+        {{ form.submit(class="button") }}
+    </form>
+    <p class="form-link">Already registered? <a href="{{ url_for('login') }}">Login</a></p>
+</section>
+{% endblock %}

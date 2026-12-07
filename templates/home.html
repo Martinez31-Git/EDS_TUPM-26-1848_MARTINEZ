@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | AIP-03{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Assigned topic · AIP-03</p>
+    <h1>Confidence calibration</h1>
+    <p>Compare a classifier's predicted probabilities with observed outcomes, keeping the event definition and sample counts visible.</p>
+    <p class="notice">The Kaggle dataset used in this draft still needs instructor approval. Results are exploratory and are not medical guidance.</p>
+    <div class="actions">
+        {% if current_user.is_authenticated %}
+            <a class="button" href="{{ url_for('research') }}">Open research dashboard</a>
+        {% else %}
+            <a class="button" href="{{ url_for('login') }}">Login to view dashboard</a>
+            <a class="button secondary" href="{{ url_for('register') }}">Create account</a>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

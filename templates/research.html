@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}Calibration Dashboard | AIP-03{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">AIP-03 · Confidence calibration</p>
+    <h1>Research dashboard</h1>
+    <p class="notice">Exploratory educational analysis only; not a diagnostic tool. The Kaggle dataset is a proposal and instructor approval has not been confirmed.</p>
+
+    {% if metrics %}
+    <h2 class="subheading">Dataset and protocol</h2>
+    <p>{{ metrics.dataset.name }} · {{ metrics.dataset.samples }} samples · {{ metrics.dataset.feature_count }} predictor features.</p>
+    <p>Positive event: <strong>{{ metrics.dataset.positive_outcome }}</strong>. Predicted values are held-out probabilities for this event, produced using {{ metrics.method.validation }}.</p>
+    <p class="muted">Class counts: {{ metrics.dataset.class_counts.benign }} benign and {{ metrics.dataset.class_counts.malignant }} malignant. Each calibration point reports its bin count.</p>
+
+    <div class="metric-grid">
+        {% for model in metrics.models %}
+        <article class="metric-card">
+            <h2>{{ model.model }}</h2>
+            <strong>{{ "%.3f"|format(model.expected_calibration_error) }}</strong>
+            <span>Expected calibration error (lower is better)</span>
+            <p>Brier: {{ "%.3f"|format(model.brier_score) }}<br>ROC-AUC: {{ "%.3f"|format(model.roc_auc) }}</p>
+        </article>
+        {% endfor %}
+    </div>
+
+    <div class="figure-grid">
+        <figure class="figure-card">
+            <img src="{{ url_for('research_output', filename='calibration_curve.png') }}" alt="Reliability diagram comparing predicted probabilities and observed malignant rates">
+            <figcaption>Reliability diagram; the lower panel compares counts by probability bin. Exact counts appear in the table below.</figcaption>
+        </figure>
+        <figure class="figure-card">
+            <img src="{{ url_for('research_output', filename='probability_distribution.png') }}" alt="Predicted probability distributions split by observed diagnosis">
+            <figcaption>Out-of-fold predicted probabilities by observed diagnosis.</figcaption>
+        </figure>
+        <figure class="figure-card">
+            <img src="{{ url_for('research_output', filename='calibration_metrics.png') }}" alt="Expected calibration error and Brier score by classifier">
+            <figcaption>Calibration-focused error metrics. ROC-AUC is reported above as a discrimination measure.</figcaption>
+        </figure>
+    </div>
+
+    <h2 class="subheading">Probability metrics</h2>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Model</th><th>Count</th><th>ECE (10 bins)</th><th>Brier score</th><th>ROC-AUC</th><th>Log loss</th><th>Accuracy at 0.5</th></tr></thead>
+            <tbody>
+                {% for model in metrics.models %}
+                <tr>
+                    <td>{{ model.model }}</td><td>{{ model.n_samples }}</td>
+                    <td>{{ "%.4f"|format(model.expected_calibration_error) }}</td>
+                    <td>{{ "%.4f"|format(model.brier_score) }}</td>
+                    <td>{{ "%.4f"|format(model.roc_auc) }}</td>
+                    <td>{{ "%.4f"|format(model.log_loss) }}</td>
+                    <td>{{ "%.4f"|format(model.accuracy_at_0_5) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="muted">{{ metrics.method.metrics.brier_score }} {{ metrics.method.metrics.expected_calibration_error }} ROC-AUC measures discrimination and should not be read as a calibration score.</p>
+    <h2 class="subheading">Calibration bin counts</h2>
+    <p>Every non-empty bin used in the reliability curves is listed with its probability range, average predicted probability, observed malignant fraction, and exact count.</p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Model</th><th>Probability bin</th><th>Mean predicted</th><th>Observed M rate</th><th>Count</th></tr></thead>
+            <tbody>
+                {% for item in metrics.calibration_bins %}
+                <tr>
+                    <td>{{ item.model }}</td>
+                    <td>[{{ "%.1f"|format(item.bin_lower) }}, {{ "%.1f"|format(item.bin_upper) }}{% if item.bin_upper == 1.0 %}]{% else %}){% endif %}</td>
+                    <td>{{ "%.3f"|format(item.mean_predicted_probability) }}</td>
+                    <td>{{ "%.3f"|format(item.observed_malignant_rate) }}</td>
+                    <td>{{ item.count }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="subheading">Feature checks</h2>
+    <p>Mean feature skewness: {{ "%.3f"|format(metrics.analysis.mean_feature_skewness) }}. {{ metrics.analysis.feature_count_with_tukey_outliers }} of {{ metrics.dataset.feature_count }} features contain at least one observation outside the 1.5×IQR Tukey fences.</p>
+    <p>Three features with the largest absolute Pearson correlation to diagnosis are shown with their spread. These are descriptive associations, not causal findings.</p>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Feature</th><th>Mean</th><th>SD</th><th>Median</th><th>IQR</th><th>Skew</th><th>Tukey outliers</th><th>r with M</th></tr></thead>
+            <tbody>
+                {% for item in metrics.analysis.top_feature_descriptives %}
+                <tr>
+                    <td>{{ item.feature }}</td><td>{{ "%.3f"|format(item.mean) }}</td>
+                    <td>{{ "%.3f"|format(item.standard_deviation) }}</td>
+                    <td>{{ "%.3f"|format(item.median) }}</td><td>{{ "%.3f"|format(item.iqr) }}</td>
+                    <td>{{ "%.3f"|format(item.skewness) }}</td><td>{{ item.tukey_outlier_count }}</td>
+                    <td>{{ "%.3f"|format(item.correlation_with_malignant_label) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="actions">
+        <a class="button" href="{{ url_for('research_animations') }}">Play the data animations</a>
+        <a class="button secondary" href="{{ url_for('research_output', filename='predictions.csv') }}">Download predictions</a>
+        <a class="button secondary" href="{{ url_for('research_output', filename='calibration_bins.csv') }}">Download bin counts</a>
+    </div>
+    {% else %}
+    <h2 class="subheading">Analysis not generated yet</h2>
+    <p>Run <code>python -m analysis.pipeline</code> from the project folder. The dashboard will report a missing analysis rather than display placeholder results.</p>
+    {% endif %}
+</section>
+{% endblock %}

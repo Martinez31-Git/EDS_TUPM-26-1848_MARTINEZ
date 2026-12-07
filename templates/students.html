@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Students | AIP-03{% endblock %}
+
+{% block content %}
+<section class="panel">
+    <p class="eyebrow">Student Records</p>
+    <h1>Student List</h1>
+
+    <form class="student-form" method="POST" action="{{ url_for('add_student') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label>Full Name
+            <input type="text" name="name" placeholder="Full Name" required>
+        </label>
+        <label>Email
+            <input type="email" name="email" placeholder="student@example.com" required>
+        </label>
+        <button type="submit" class="button">Add Student</button>
+    </form>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Full Name</th><th>Email</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                {% for student in students %}
+                <tr>
+                    <td>{{ student.id }}</td>
+                    <td>{{ student.full_name }}</td>
+                    <td>{{ student.email }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('delete_student', id=student.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <button class="delete-link" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4">No students yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
